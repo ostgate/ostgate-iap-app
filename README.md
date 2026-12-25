@@ -28,7 +28,8 @@ IP and no bastion host. It runs entirely on your Mac and talks to Google's APIs 
 there is no Ostgate server in the path. If you know Google's Windows-only IAP Desktop,
 Ostgate is IAP Desktop for the Mac: the same IAP TCP forwarding and project setup, as a
 native macOS app. Since 0.0.8 it also browses GKE clusters, private ones included, and opens
-each account's Cloud Shell.
+each account's Cloud Shell. Since 0.1.0 AI agents on your Mac can work in Google Cloud
+through it, as far as the levels you set allow.
 
 This repository hosts the release builds, release notes and issue tracker. The source code is
 not public.
@@ -46,12 +47,17 @@ not public.
   Cloud Run service in the browser, through IAP.
 - **GKE clusters.** Every pinned project's clusters in one list; pods, workloads, Services,
   Ingresses, ConfigMaps, Secrets, nodes and events with live updates, read-only YAML, pod
-  logs, port-forwards, a shell in a container, restarts, cost and rightsizing, security
-  findings, Workload Identity and traffic-path checks. Private clusters work through the DNS
-  endpoint, the Connect gateway or a bastion VM over IAP. **Use with kubectl…** lets kubectl
-  and k9s sign in through Ostgate, without gcloud.
+  logs, port-forwards, a shell in a container, single-file copies to and from a container
+  (Kubernetes 1.30 or later), restarts, cost and rightsizing, security findings, Workload
+  Identity and traffic-path checks. Private clusters work through the DNS endpoint, the
+  Connect gateway or a bastion VM over IAP. File copies don't work through the Connect
+  gateway or on a cluster Ostgate reaches only through its public endpoint. **Use with
+  kubectl…** lets kubectl and k9s sign in through Ostgate, without gcloud.
 - **Cloud Shell.** Each account's Cloud Shell in a terminal tab, with gcloud signed in as that
   account, and in a file browser.
+- **AI agents.** An MCP server per account for Claude Code, Claude Desktop, Cursor, VS Code,
+  Codex and Antigravity. Agents are off until you turn them on.
+  [What agents can do and what you decide](#ai-agents).
 - **Several Google accounts side by side,** each with its own tokens, SSH key, tunnels and
   settings, in a rail on the left with a problems badge per account and `⌥⌘1…9` to switch.
 - **Menu bar.** The icon counts live and failed connections; its panel lists them by
@@ -66,7 +72,9 @@ not public.
 - **SSH keys generated on your Mac** (Secure Enclave P-256 where available) and published
   through OS Login or instance metadata. Host keys are verified.
 - **Terminal integration.** One click adds a `Host *.gcp` block to `~/.ssh/config`, so
-  `ssh INSTANCE.ZONE.PROJECT.gcp` works from any terminal, IDE or script.
+  `ssh INSTANCE.ZONE.PROJECT.gcp` works from any terminal, IDE or script. Before ssh or
+  kubectl gets an account's token, Ostgate names who asked and takes Touch ID or your Mac's
+  password. The permission ends after 2 hours unused, and after 12 hours at most.
 - **Connection Doctor** names the cause of a failed connection (missing
   `roles/iap.tunnelResourceAccessor`, missing firewall rule for `35.235.240.0/20`, stopped VM)
   and gives the fix.
@@ -115,6 +123,48 @@ not public.
     </td>
   </tr>
 </table>
+
+## AI agents
+
+Ostgate runs an MCP server for each Google account. An agent connected to it works as that
+account, so Google Cloud IAM still decides what it can reach, and your levels can only narrow
+that.
+
+What agents can do, where you allow it:
+
+- Read projects, VMs, GKE clusters, Kubernetes objects, Cloud Run, Cloud SQL and Pub/Sub
+  topics, serial output, events, logs and metrics, and other Google Cloud resources through a
+  list of read-only Google API methods.
+- Run a command on a VM or in a pod, open a tunnel to a VM, and check why a connection fails.
+- Start and stop VMs, restart GKE workloads, delete pods, split a Cloud Run service's traffic,
+  and create, change or delete other Google Cloud resources, one per request, with the
+  methods Ostgate offers.
+- Read the value of a Kubernetes Secret key or a Secret Manager version.
+
+What you decide, in the **Agents** area:
+
+- Agents are off until you turn them on. You set a level per account, folder, project or
+  resource.
+
+  | Level | What an agent gets |
+  | --- | --- |
+  | Off | Nothing |
+  | Read | Reads. Secret values ask you each time |
+  | Ask | Reads, and changes, commands and tunnels that you approve first |
+  | Full | Also changes without asking, where Ostgate knows the kind of change. Changes that deploy code or run something, calls that only cost money, commands and tunnels still ask |
+
+- Deletes, secret values and pod commands ask every time. For a command or tunnel on a VM you
+  can allow that VM for a session of at most 60 minutes.
+- IAM and access changes, keys and tokens, and free-form requests are denied until you open
+  them, and then every such call asks you.
+- Turning agents on or widening their access needs Touch ID or your Mac's password. **Stop
+  All** in the menu bar turns agents off everywhere, and a journal on your Mac records each
+  request and its decision.
+
+The levels cover what an agent does through Ostgate. Credentials that are already on the Mac,
+such as gcloud logins and `~/.kube/config`, are outside them, and the sheet that turns agents
+on warns about those it finds. The [AI agents](https://ostgate.app/docs/agents) page lists
+every tool, the limits and the client setup.
 
 ## Screen recordings
 
@@ -235,6 +285,11 @@ Google. There is no telemetry. The [Privacy Policy](https://ostgate.app/privacy)
 each OAuth scope is used for and where data is stored.
 For a security review, the [security overview](https://ostgate.app/security) covers the data
 flow, keys, local listeners, hosts to allow and signing.
+
+What an AI agent reads through Ostgate goes to that agent, and an agent that uses a cloud model
+sends it on to its AI provider. At launch and once a day Ostgate fetches signed lists of agent
+restrictions and methods from catalog.ostgate.app. The request carries no licence key, account
+or device ID.
 
 ## Support
 

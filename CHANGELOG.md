@@ -3,6 +3,167 @@
 What is new in each version of Ostgate, newest first. The same notes, with what comes next,
 are at [ostgate.app/changelog](https://ostgate.app/changelog).
 
+## 0.1.0 — UNRELEASED
+
+Apple Silicon · macOS 15 or later
+
+Ostgate has a new icon. In the menu bar its mark replaces the globe, with the same counts
+beside it.
+
+### Security fix
+
+- In Ostgate 0.0.8 and 0.0.9, another program running under your macOS user could get an
+  access token for an account signed in to Ostgate, and Ostgate did not ask you. It did not
+  matter whether you had used **Use with kubectl…**. Such a token lasts up to an hour and
+  allows whatever that account may do in Google Cloud. 0.1.0 closes this and asks you before
+  kubectl gets a token. Update to 0.1.0.
+- If a program you don't trust has run on your Mac since you installed 0.0.8, also remove
+  Ostgate on your Google Account's
+  [third-party access page](https://myaccount.google.com/permissions) and sign in again.
+
+### AI agents
+
+- An **Agents** area (⌘7, Settings moves to ⌘8) sets what AI agents may do per account,
+  folder, project and resource. Agents are off until you turn them on. Turning them on or
+  widening their access asks for Touch ID or your Mac's password, once per save. Until you
+  press **Save**, the area counts the places with unsaved changes and marks them with a
+  pencil. **Agent access…** in a resource's context menu opens its entry. **Stop All** in the
+  menu bar turns agents off everywhere.
+- The sheet that turns agents on warns about credentials on this Mac that Ostgate can't
+  control, such as gcloud logins and `~/.kube/config`.
+- Each account has an MCP server. **Connect an AI Client…** shows the command, with snippets
+  for Claude Code, Claude Desktop, Cursor, VS Code, Codex and Antigravity.
+- Agents can list and read projects, VMs, GKE clusters, Kubernetes objects, Cloud Run, Cloud
+  SQL and Pub/Sub topics, read serial output, events, logs and metrics, and check a
+  connection. `gcp_methods` lists more read-only Google API methods, and `gcp_call` reads
+  them where your levels allow it.
+- Running a command on a VM or opening a tunnel to it asks first, with **Allow once** or
+  **Allow for this VM**, then Touch ID or your Mac's password.
+- Agents can start and stop a VM (`vm_start`, `vm_stop`), restart a GKE workload
+  (`k8s_restart`), delete a pod (`k8s_delete_pod`) and split a Cloud Run service's traffic
+  (`run_traffic`). At Ask a change needs your approval, at Full it runs without asking.
+  Deletes, secret values (`k8s_secret_value`, `secret_version_access`) and pod commands
+  (`pod_exec`) ask every time.
+- `gcp_change` creates, changes or deletes one Google Cloud resource. At Ask a panel shows
+  the method and every field that changes. At Full it runs without asking only where Ostgate
+  knows the kind of change. One it has no group for still asks, and so does one that deploys
+  code or runs something. A delete asks every time.
+- One panel holds at most 40 changed lines from several requests of the same kind. A single
+  request of more than 40 lines gets a panel of its own that you can allow once only.
+- A change that waits for you returns a handle, which the agent checks with
+  `operation_status` or withdraws with `operation_cancel`. Changes made without asking are
+  counted on the robot icon in the menu bar, whose menu lists the newest ones, and on the
+  Journal button. The first one in a session posts a notification.
+- **IAM and access changes**, **Keys and tokens** and **Free-form requests** are denied until
+  you open them under **Needs separate permission**. Then every such call asks you, at Full
+  too. Some Developer Connect calls need this too. With IAM and access changes closed,
+  Ostgate also refuses SQL such as `GRANT` and `REVOKE`. An agent keeps a key it received; the
+  docs say how to [take back a key](https://ostgate.app/docs/agents#take-back).
+- At Ask and Full, a call that only costs money asks you first. A yes can cover more calls of
+  the same method for up to an hour.
+- **Outside projects** holds services that belong to your Google account or company: billing
+  accounts, groups and company sign-in, OS Login keys and Marketplace procurement. For Cloud
+  Shell an agent can only read its state. Each is Off until you open it, and at Ask every
+  change there asks you. Answers from these services leave out the items that name a project
+  you set to Off, unless something inside that project is open to agents.
+- A change can use Google's public images, image families and licences as a source. One that
+  names a project this account doesn't list is refused until you turn on **Allow projects
+  outside my account**, which is per account and off by default. With it on, some calls, such
+  as a network peering, ask you each time, and an agent can tell a project you switched Off
+  from one that doesn't exist.
+- A VM, GKE resource, Cloud Run service, Cloud SQL instance or Pub/Sub topic set to Off
+  answers an agent like one that doesn't exist. The VMs in a cluster's node pools stay under
+  their cluster's level. When Ostgate can't read which VMs are nodes, the Agents area shows a
+  note for that project.
+- An agent gets the log lines and metrics of VMs only while nothing in the project is closed
+  to that read.
+- A project in a folder your account can't see is in the Agents area too. Agents are refused
+  there until Ostgate has read which folders it is in.
+- While agents are on, an agent's `ssh` to a VM asks first. **Allow This VM**, then Touch ID or
+  your Mac's password, opens an agent session on that VM, and more agent `ssh` connections to it
+  start without a prompt. The `ssh` goes out as the account of the agent's MCP connection, or
+  without one as the first account with agents on. The session ends after 10 minutes with no
+  traffic, after 60 minutes, on screen lock, sleep, display sleep, quit, Stop All or Revoke,
+  and Ostgate closes the `ssh` with the reason. Traffic means more than 512 bytes one way in a
+  15-second window, so keepalives and a long command that prints nothing count as idle.
+- kubectl started by an agent is refused while agents are on for any account.
+- Results lose tokens and keys before the agent sees them, except a key you approved. Agent
+  Monitoring reads stop at 20,000 series per account per UTC day. Each request and its
+  decision goes to a journal on your Mac.
+- Ostgate fetches two signed lists from catalog.ostgate.app at launch and once a day. The
+  first can hide an agent action, treat it as riskier, or turn agents off in older builds. The
+  second can mark an action as riskier, narrow what it returns, turn it off, or add a method
+  that `gcp_call` may read or `gcp_change` may run within the levels you set. Neither lets an
+  agent do more than you allowed. Ostgate stops using the second list 21 days after it was
+  signed.
+- The [AI agents](https://ostgate.app/docs/agents) page has the levels, the tools and the
+  limits.
+
+### SSH and Remote Desktop
+
+- kubectl and ssh in Terminal ask before they get an account's token: one alert naming who
+  asked, then Touch ID or your Mac's password. When your AI agent started them, the alert adds
+  "(via *agent*)". The permission ends after 2 hours unused, and after 12 hours at most.
+- A trusted host key that the keychain can't read stops the connection, and no other key can
+  take its place.
+- A saved SSH or Windows password can be read only while your Mac is unlocked.
+- A busy Ostgate window no longer stalls a remote desktop through the clipboard.
+- When VPC Service Controls blocks a connection, the SSH or RDP tab says so and offers
+  **Copy Ingress Rule**, to send to whoever manages the perimeter.
+
+### Files, tunnels and forwards
+
+- A folder download that would not fit on your Mac stops before it fills the disk. The message
+  says about how much space it needs and how much is free, when the VM gave the size.
+- A tunnel or forward whose local port stops listening says Failed with the reason, not
+  Listening.
+- A Kubernetes forward open to any local process asks you first, once after each launch.
+- An access level counts only for the target you set it for. If another program points a saved
+  tunnel or forward somewhere else, it falls back to **Ostgate only**, and its row says so.
+- When stopping a process in **Local Ports** needs an administrator password, Ostgate asks you
+  once before the macOS password prompt.
+
+### Kubernetes
+
+- **Download File…** and **Upload File…** on a pod copy one file from or to a container over
+  `pods/exec`, after the same access check as a shell. Upload asks once, naming the file it
+  replaces, and then compares the file's size in the container with what it sent. Each copy
+  shows its progress and Cancel in a tab of its own. This needs Kubernetes 1.30 or later. It
+  does not work through the Connect gateway, or on a cluster Ostgate reaches only through its
+  public endpoint.
+- **Show** and **Copy value** on a Secret ask for Touch ID or your Mac's password first, then
+  not again for 15 minutes.
+
+### Resources and accounts
+
+- Drag the account tiles into the order you want, or use **Move** in a tile's menu.
+- The Accounts sheet has two parts: sign-in on the left, every account on the right.
+- **Remove from This App…** is in the menu of an account's tile too. A notice about what a
+  removed account left behind no longer goes away when you remove another account.
+- The VM, Cloud Run and Cloud SQL tables say when a zone or region didn't answer, so a short
+  list is not mistaken for a full one.
+- Ostgate no longer marks projects PROD or STAGING by guessing from their names.
+- A locked keychain shows "Keychain locked" until you unlock your Mac, not a sign-in request,
+  and macOS no longer asks for the keychain password.
+- Sign-ins, the licence, SSH keys, saved passwords, accepted host keys, kubectl contexts and
+  access levels move to a keychain older versions can't read. If you go back to 0.0.x, you
+  sign in, enter your licence key, save passwords, accept host keys and add kubectl contexts
+  again. Every tunnel and forward is then set to **Ostgate only**, and **Sign in gcloud inside
+  Cloud Shell** is on.
+- A dialog that confirms a delete, a removal or a stop opens with Cancel in focus.
+- Log, metric and GKE insight reads use the quota of the project they read when your account
+  holds `serviceusage.services.use` there, and fall back to Ostgate's project without an error
+  when it does not. **Quota Project…** in Settings › Accounts picks a fixed project per
+  organization.
+
+Fixed: a confirmation taller than the window scrolls its text, so Cancel and the action button
+stay on screen, and a window keeps a minimum height of 360 points; the text on a confirmation's
+red button is easy to read in dark mode; a tunnel or forward no longer fails to start when you
+stop it and start it again at once; **Reconnect** in a Cloud Shell tab works after Disconnect,
+and the tab's menu and the Session menu offer it too; searching for a project with + or ; in
+the text finds it; **Forward Port…** shows the note "Needs the port helper" and its
+**Enable…** button in full.
+
 ## 0.0.9 — 11 November 2026
 
 Apple Silicon · macOS 15 or later
