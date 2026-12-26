@@ -3,7 +3,7 @@
 What is new in each version of Ostgate, newest first. The same notes, with what comes next,
 are at [ostgate.app/changelog](https://ostgate.app/changelog).
 
-## 0.1.0 — UNRELEASED
+## 0.1.0 — 26 December 2026
 
 Apple Silicon · macOS 15 or later
 
@@ -156,13 +156,14 @@ beside it.
   when it does not. **Quota Project…** in Settings › Accounts picks a project per organization
   that is tried before Ostgate's.
 
-Fixed: a confirmation taller than the window scrolls its text, so Cancel and the action button
-stay on screen, and a window keeps a minimum height of 360 points; the text on a confirmation's
-red button is easy to read in dark mode; a tunnel or forward no longer fails to start when you
-stop it and start it again at once; **Reconnect** in a Cloud Shell tab works after Disconnect,
-and the tab's menu and the Session menu offer it too; searching for a project with + or ; in
-the text finds it; **Forward Port…** shows the note "Needs the port helper" and its
-**Enable…** button in full.
+Fixed: in the Agents area, a group's "As …" value names the node or level that decides it, not
+the node above; a confirmation taller than the window scrolls its text, so Cancel and the action
+button stay on screen, and a window keeps a minimum height of 360 points; the text on a
+confirmation's red button is easy to read in dark mode; a tunnel or forward no longer fails to
+start when you stop it and start it again at once; **Reconnect** in a Cloud Shell tab works
+after Disconnect, and the tab's menu and the Session menu offer it too; searching for a project
+with + or ; in the text finds it; **Forward Port…** shows the note "Needs the port helper" and
+its **Enable…** button in full.
 
 ## 0.0.9 — 11 November 2026
 
