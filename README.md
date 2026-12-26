@@ -65,8 +65,9 @@ not public.
   account with Copy, Stop, Diagnose and Retry, plus open sessions and Quick Connect.
 - **Sessions that say where they go.** Every SSH and RDP tab carries a session bar with its
   status, account, `user@vm`, address, route and Disconnect.
-- **Files.** Upload and download whole folders; folders and many small files travel packed
-  with `tar` over the same connection, with nothing written to the VM's disk.
+- **Files.** Upload and download whole folders. A download of a folder, or of five or more
+  items, is packed with `tar` on the VM and sent over the same connection, with nothing
+  written to the VM's disk. Without GNU `tar` there, the files come over SFTP.
 - **Tunnels that stay up** through relay drops, Wi-Fi outages and sleep, with a choice of the
   VM's network interface and a per-tunnel access level (Ostgate only, your processes, or any
   local process).
@@ -76,9 +77,10 @@ not public.
   `ssh INSTANCE.ZONE.PROJECT.gcp` works from any terminal, IDE or script. Before ssh or
   kubectl gets an account's token, Ostgate names who asked and takes Touch ID or your Mac's
   password. The permission ends after 2 hours unused, and after 12 hours at most.
-- **Connection Doctor** names the cause of a failed connection (missing
-  `roles/iap.tunnelResourceAccessor`, missing firewall rule for `35.235.240.0/20`, stopped VM)
-  and gives the fix.
+- **Connection Doctor** checks why a connection failed. It names a missing
+  `roles/iap.tunnelResourceAccessor` or a stopped VM and gives the command that fixes it. When
+  IAP can't reach the port, it lists what to check, first the firewall rule for
+  `35.235.240.0/20`.
 
 <table>
   <tr>
