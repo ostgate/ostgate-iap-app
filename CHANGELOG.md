@@ -12,14 +12,12 @@ beside it.
 
 ### Security fix
 
-- In Ostgate 0.0.8 and 0.0.9, another program running under your macOS user could get an
-  access token for an account signed in to Ostgate, and Ostgate did not ask you. It did not
-  matter whether you had used **Use with kubectl…**. Such a token lasts up to an hour and
-  allows whatever that account may do in Google Cloud. 0.1.0 closes this and asks you before
-  kubectl gets a token. Update to 0.1.0.
-- If a program you don't trust has run on your Mac since you installed 0.0.8, also remove
-  Ostgate on your Google Account's
-  [third-party access page](https://myaccount.google.com/permissions) and sign in again.
+- In 0.0.8 and 0.0.9, another program running under your macOS user could get a short-lived
+  Google access token from Ostgate without your approval, even if you never used kubectl
+  with it. 0.1.0 fixes this. Please update.
+- If you ran a program you don't trust while using those versions, also remove Ostgate on
+  your Google Account's [third-party access page](https://myaccount.google.com/permissions)
+  and sign in again.
 
 ### AI agents
 
