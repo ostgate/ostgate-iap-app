@@ -37,8 +37,8 @@ beside it.
   SQL and Pub/Sub topics, read serial output, events, logs and metrics, and check a
   connection. `gcp_methods` lists more read-only Google API methods, and `gcp_call` reads
   them where your levels allow it.
-- Running a command on a VM or opening a tunnel to it asks first, with **Allow once** or
-  **Allow for this VM**, then Touch ID or your Mac's password.
+- At Ask and Full, running a command on a Linux VM or opening a tunnel to a VM asks first,
+  with **Allow once** or **Allow for this VM**, then Touch ID or your Mac's password.
 - Agents can start and stop a VM (`vm_start`, `vm_stop`), restart a GKE workload
   (`k8s_restart`), delete a pod (`k8s_delete_pod`) and split a Cloud Run service's traffic
   (`run_traffic`). At Ask a change needs your approval, at Full it runs without asking.
@@ -67,10 +67,10 @@ beside it.
   change there asks you. Answers from these services leave out the items that name a project
   you set to Off, unless something inside that project is open to agents.
 - A change can use Google's public images, image families and licences as a source. One that
-  names a project this account doesn't list is refused until you turn on **Allow projects
-  outside my account**, which is per account and off by default. With it on, some calls, such
-  as a network peering, ask you each time, and an agent can tell a project you switched Off
-  from one that doesn't exist.
+  names a project this account doesn't list, other than Google's public ones, is refused until
+  you turn on **Allow projects outside my account**, which is per account and off by default.
+  With it on, some calls, such as a network peering, ask you each time, and an agent can tell
+  a project you switched Off from one that doesn't exist.
 - A VM, GKE resource, Cloud Run service, Cloud SQL instance or Pub/Sub topic set to Off
   answers an agent like one that doesn't exist. The VMs in a cluster's node pools stay under
   their cluster's level. When Ostgate can't read which VMs are nodes, the Agents area shows a
@@ -79,23 +79,25 @@ beside it.
   to that read.
 - A project in a folder your account can't see is in the Agents area too. Agents are refused
   there until Ostgate has read which folders it is in.
-- While agents are on, an agent's `ssh` to a VM asks first. **Allow This VM**, then Touch ID or
-  your Mac's password, opens an agent session on that VM, and more agent `ssh` connections to it
-  start without a prompt. The `ssh` goes out as the account of the agent's MCP connection, or
-  without one as the first account with agents on. The session ends after 10 minutes with no
+- While agents are on, an agent's `ssh` to a VM is refused at Off and Read and asks first at
+  Ask and Full. **Allow This VM**, then Touch ID or your Mac's password, opens an agent session
+  on that VM, and more agent `ssh` connections to it start without a prompt. The `ssh` goes out
+  as the account of the agent's MCP connection, or without one as the first account with agents
+  on: accounts that pinned the project come first. The session ends after 10 minutes with no
   traffic, after 60 minutes, on screen lock, sleep, display sleep, quit, Stop All or Revoke,
   and Ostgate closes the `ssh` with the reason. Traffic means more than 512 bytes one way in a
   15-second window, so keepalives and a long command that prints nothing count as idle.
 - kubectl started by an agent is refused while agents are on for any account.
-- Results lose tokens and keys before the agent sees them, except a key you approved. Agent
-  Monitoring reads stop at 20,000 series per account per UTC day. Each request and its
-  decision goes to a journal on your Mac.
+- Tokens and keys in the shapes Ostgate knows are replaced in results before the agent sees
+  them, except a key you approved. Logs and command output can still hold a secret in another
+  shape. Agent Monitoring reads stop at 20,000 series per account per UTC day. Each request
+  that Ostgate decides by your levels goes to a journal on your Mac, with the decision.
 - Ostgate fetches two signed lists from catalog.ostgate.app at launch and once a day. The
   first can hide an agent action, treat it as riskier, or turn agents off in older builds. The
   second can mark an action as riskier, narrow what it returns, turn it off, or add a method
   that `gcp_call` may read or `gcp_change` may run within the levels you set. Neither lets an
-  agent do more than you allowed. Ostgate stops using the second list 21 days after it was
-  signed.
+  agent do more than you allowed. Ostgate stops using the second list at most 21 days after
+  it was signed.
 - The [AI agents](https://ostgate.app/docs/agents) page has the levels, the tools and the
   limits.
 
@@ -127,10 +129,10 @@ beside it.
 
 - **Download File…** and **Upload File…** on a pod copy one file from or to a container over
   `pods/exec`, after the same access check as a shell. Upload asks once, naming the file it
-  replaces, and then compares the file's size in the container with what it sent. Each copy
-  shows its progress and Cancel in a tab of its own. This needs Kubernetes 1.30 or later. It
-  does not work through the Connect gateway, or on a cluster Ostgate reaches only through its
-  public endpoint.
+  replaces, and then compares the file's size in the container with what it sent, if the
+  container has `wc`. Each copy shows its progress and Cancel in a tab of its own. Upload needs
+  Kubernetes 1.30 or later and does not work through the Connect gateway; Download works in
+  both cases. Neither works on a cluster Ostgate reaches only through its public endpoint.
 - **Show** and **Copy value** on a Secret ask for Touch ID or your Mac's password first, then
   not again for 15 minutes.
 
@@ -143,8 +145,8 @@ beside it.
 - The VM, Cloud Run and Cloud SQL tables say when a zone or region didn't answer, so a short
   list is not mistaken for a full one.
 - Ostgate no longer marks projects PROD or STAGING by guessing from their names.
-- A locked keychain shows "Keychain locked" until you unlock your Mac, not a sign-in request,
-  and macOS no longer asks for the keychain password.
+- A locked keychain shows "Keychain locked" until you unlock your Mac, not a sign-in request.
+  Once the entries of 0.0.x have moved, macOS no longer asks for the keychain password.
 - Sign-ins, the licence, SSH keys, saved passwords, accepted host keys, kubectl contexts and
   access levels move to a keychain older versions can't read. If you go back to 0.0.x, you
   sign in, enter your licence key, save passwords, accept host keys and add kubectl contexts
@@ -153,8 +155,8 @@ beside it.
 - A dialog that confirms a delete, a removal or a stop opens with Cancel in focus.
 - Log, metric and GKE insight reads use the quota of the project they read when your account
   holds `serviceusage.services.use` there, and fall back to Ostgate's project without an error
-  when it does not. **Quota Project…** in Settings › Accounts picks a fixed project per
-  organization.
+  when it does not. **Quota Project…** in Settings › Accounts picks a project per organization
+  that is tried before Ostgate's.
 
 Fixed: a confirmation taller than the window scrolls its text, so Cancel and the action button
 stay on screen, and a window keeps a minimum height of 360 points; the text on a confirmation's

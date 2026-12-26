@@ -47,12 +47,13 @@ not public.
   Cloud Run service in the browser, through IAP.
 - **GKE clusters.** Every pinned project's clusters in one list; pods, workloads, Services,
   Ingresses, ConfigMaps, Secrets, nodes and events with live updates, read-only YAML, pod
-  logs, port-forwards, a shell in a container, single-file copies to and from a container
-  (Kubernetes 1.30 or later), restarts, cost and rightsizing, security findings, Workload
-  Identity and traffic-path checks. Private clusters work through the DNS endpoint, the
-  Connect gateway or a bastion VM over IAP. File copies don't work through the Connect
-  gateway or on a cluster Ostgate reaches only through its public endpoint. **Use with
-  kubectl…** lets kubectl and k9s sign in through Ostgate, without gcloud.
+  logs, port-forwards, a shell in a container, single-file copies to and from a container,
+  restarts, cost and rightsizing, security findings, Workload Identity and traffic-path
+  checks. Private clusters work through the DNS endpoint, the Connect gateway or a bastion
+  VM over IAP. Upload needs Kubernetes 1.30 or later and does not work through the Connect
+  gateway; Download works in both cases. Neither works on a cluster Ostgate reaches only
+  through its public endpoint. **Use with kubectl…** lets kubectl and k9s sign in through
+  Ostgate, without gcloud.
 - **Cloud Shell.** Each account's Cloud Shell in a terminal tab, with gcloud signed in as that
   account, and in a file browser.
 - **AI agents.** An MCP server per account for Claude Code, Claude Desktop, Cursor, VS Code,
@@ -70,7 +71,7 @@ not public.
   VM's network interface and a per-tunnel access level (Ostgate only, your processes, or any
   local process).
 - **SSH keys generated on your Mac** (Secure Enclave P-256 where available) and published
-  through OS Login or instance metadata. Host keys are verified.
+  through OS Login or instance metadata. The host keys of VMs are verified.
 - **Terminal integration.** One click adds a `Host *.gcp` block to `~/.ssh/config`, so
   `ssh INSTANCE.ZONE.PROJECT.gcp` works from any terminal, IDE or script. Before ssh or
   kubectl gets an account's token, Ostgate names who asked and takes Touch ID or your Mac's
@@ -135,7 +136,8 @@ What agents can do, where you allow it:
 - Read projects, VMs, GKE clusters, Kubernetes objects, Cloud Run, Cloud SQL and Pub/Sub
   topics, serial output, events, logs and metrics, and other Google Cloud resources through a
   list of read-only Google API methods.
-- Run a command on a VM or in a pod, open a tunnel to a VM, and check why a connection fails.
+- Run a command on a Linux VM or in a pod, open a tunnel to a VM, and check why a connection
+  fails.
 - Start and stop VMs, restart GKE workloads, delete pods, split a Cloud Run service's traffic,
   and create, change or delete other Google Cloud resources, one per request, with the
   methods Ostgate offers.
@@ -159,7 +161,7 @@ What you decide, in the **Agents** area:
   them, and then every such call asks you.
 - Turning agents on or widening their access needs Touch ID or your Mac's password. **Stop
   All** in the menu bar turns agents off everywhere, and a journal on your Mac records each
-  request and its decision.
+  request that Ostgate decides by your levels, with the decision.
 
 The levels cover what an agent does through Ostgate. Credentials that are already on the Mac,
 such as gcloud logins and `~/.kube/config`, are outside them, and the sheet that turns agents
