@@ -59,8 +59,6 @@ beside it.
   too. Some Developer Connect calls need this too. With IAM and access changes closed,
   Ostgate also refuses SQL such as `GRANT` and `REVOKE`. An agent keeps a key it received; the
   docs say how to [take back a key](https://ostgate.app/docs/agents#take-back).
-- At Ask and Full, a call that only costs money asks you first. A yes can cover more calls of
-  the same method for up to an hour.
 - **Outside projects** holds services that belong to your Google account or company: billing
   accounts, groups and company sign-in, OS Login keys and Marketplace procurement. For Cloud
   Shell an agent can only read its state. Each is Off until you open it, and at Ask every

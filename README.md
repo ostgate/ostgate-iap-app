@@ -155,7 +155,7 @@ What you decide, in the **Agents** area:
   | Off | Nothing |
   | Read | Reads. Secret values ask you each time |
   | Ask | Reads, and changes, commands and tunnels that you approve first |
-  | Full | Also changes without asking, where Ostgate knows the kind of change. Changes that deploy code or run something, calls that only cost money, commands and tunnels still ask |
+  | Full | Also changes without asking, where Ostgate knows the kind of change. Changes that deploy code or run something, commands and tunnels still ask |
 
 - Deletes, secret values and pod commands ask every time. For a command or tunnel on a VM you
   can allow that VM for a session of at most 60 minutes.
